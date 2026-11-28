@@ -1,0 +1,26 @@
+# Secrets and local environment files
+.env
+.env.*
+!.env.example
+!.env.*.example
+
+# Java / Maven build output
+**/target/
+**/build/
+
+# Node / Vite
+**/node_modules/
+**/dist/
+**/dist-ssr/
+
+# Logs and temporary files
+*.log
+logs/
+*.tmp
+
+# IDE and OS files
+.vscode/
+.idea/
+*.iml
+.DS_Store
+Thumbs.db
