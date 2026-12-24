@@ -15,4 +15,4 @@ FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
 USER 10001
-ENTRYPOINT ["java","-Xmx205m","-Xss512k","-XX:+UseSerialGC","-XX:ActiveProcessorCount=2","-Duser.timezone=Asia/Kolkata","-jar","app.jar"]
+ENTRYPOINT ["java","-XX:TieredStopAtLevel=1","-Xmx205m","-Xss512k","-XX:+UseSerialGC","-XX:ActiveProcessorCount=2","-Duser.timezone=Asia/Kolkata","-jar","app.jar"]
