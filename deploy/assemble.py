@@ -36,3 +36,7 @@ change('booking/repository/ShowSeatRepository.java','List<ShowSeat> findByShowId
 change('booking/service/BookingService.java','if (show.getPrice() == null ||','if (!show.getMovieId().equals(request.movieId()) || request.seatNumbers().isEmpty() || show.getPrice() == null ||')
 (root/'booking/client/PaymentClient.java').unlink()
 (root/'booking/controller/BookingController.java').unlink()
+pom=(out/'pom.xml').read_text().replace('</dependencies>','''<dependency>
+ <groupId>com.h2database</groupId><artifactId>h2</artifactId><scope>runtime</scope>
+</dependency></dependencies>''')
+(out/'pom.xml').write_text(pom)
