@@ -416,3 +416,69 @@ Possible hosting approaches include Railway, Render, DigitalOcean App Platform, 
 ## Current verification status
 
 This source archive has been updated for MySQL-backed poster upload. Static source checks were performed, but a complete live integration test was not possible in the packaging environment because Maven/MySQL were unavailable and the frontend dependency installation did not complete there. Run the build and integration checks in your own configured environment before production use; see the deployment document for the detailed test report.
+
+---
+
+# CinePass client-side load balancing (Eureka + Gateway)
+
+This archive's Gateway uses **Spring Cloud Gateway Server MVC** and its `lb(...)` routing filter. The Gateway routes are already defined in `Backend/api-gateway/src/main/java/com/cinepass/gateway/GatewayRoutes.java`; they now use the lower-case Eureka service names (`user-service`, `movie-service`, `booking-service`, `payment-service`). The Gateway includes `spring-cloud-starter-loadbalancer` and the Eureka client dependency. The default Spring Cloud LoadBalancer selection strategy is round-robin.
+
+
+## Run three Movie Service instances (Windows)
+
+1. Start MySQL and create/configure the existing CinePass databases. For local development, the Movie Service uses the existing `MOVIE_DB_URL`, `MOVIE_DB_USERNAME`, and `MOVIE_DB_PASSWORD` variables (or the current defaults in `application.properties`).
+2. Start Eureka Server from `Backend/eureka-server` with `mvn spring-boot:run`.
+3. Build Movie Service once from `Backend/movie-service` with `mvn clean package`.
+4. Double-click `Backend/movie-service/run-movie-instances.bat`. It opens three command windows on ports **8082**, **8085**, and **8086**. Each process uses the same `movie-service` application name but a unique Eureka instance ID.
+5. Start the other services and Gateway as described in the local run instructions. Start the frontend normally.
+6. Open <http://localhost:8761> and check that `MOVIE-SERVICE` lists three instances.
+
+
+## Run three Movie Service instances (Linux/macOS)
+
+From `Backend/movie-service`, run `mvn clean package`, then `./run-movie-instances.sh`. It starts the three processes in the background and writes logs under `Backend/movie-service/logs/`.
+
+
+## Run an instance manually
+
+From `Backend/movie-service` after building:
+
+
+```bash
+java -jar target/movie-service-0.0.1-SNAPSHOT.jar --server.port=8085
+```
+
+Use another port for each additional process. All processes register under the same Eureka service name `movie-service`; their `eureka.instance.instance-id` values include the service name, port, and random suffix. Eureka metadata includes the instance port. Do not use the same port twice.
+
+
+## Load-balancing demonstration
+
+The frontend and tests should call the Gateway (not the Movie Service ports directly). Movie listing endpoint in this project is `GET /api/movies`:
+
+
+```bash
+curl http://localhost:8080/api/movies
+```
+
+Repeat several requests from PowerShell:
+
+
+```powershell
+1..12 | ForEach-Object { curl.exe -s http://localhost:8080/api/movies | Out-Null }
+```
+
+Look at the three Movie Service console windows (or Linux/macOS log files). The new request log records the port and instance ID for every Movie Service request. With all three instances registered and healthy, the default LoadBalancer is expected to distribute calls across instances. Distribution is not guaranteed to be perfectly even over a short sample. If an instance is stopped, wait for Eureka's lease/registry update and repeat; it should no longer be selected once Eureka no longer advertises it. Do not interpret startup alone as a successful load-balancing test.
+
+
+## Eureka and route verification
+
+- Eureka dashboard: <http://localhost:8761>
+- Gateway movie route: `GET http://localhost:8080/api/movies` (Gateway routes to `movie-service` through its LoadBalancer filter)
+- Gateway auth routes: `/api/auth/**`; user routes: `/api/users/**`; booking routes: `/api/bookings/**`; show routes: `/api/shows/**`; admin routes: `/api/admin/**`; payment routes: `/api/payments/**`.
+- Verify `MOVIE-SERVICE` shows three distinct instances with ports 8082, 8085, 8086 in instance metadata/addresses.
+- Send multiple requests to the Gateway and confirm the instance port in the Movie Service logs changes.
+
+
+## Load-balancing test limitations
+
+A live multi-instance/Eureka/Gateway integration test requires Java/Maven, MySQL, and the services running together. The packaging environment may not have these dependencies or services. The request log is diagnostic and does not alter movie API response bodies.

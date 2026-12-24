@@ -15,42 +15,42 @@ public class GatewayRoutes {
     @Bean
     public RouterFunction<ServerResponse> authServiceRoute() {
         return route("auth-service").route(path("/api/auth/**"), http())
-                .filter(lb("USER-SERVICE")).build();
+                .filter(lb("user-service")).build();
     }
 
     @Bean
     public RouterFunction<ServerResponse> userServiceRoute() {
         return route("user-service").route(path("/api/users/**"), http())
-                .filter(lb("USER-SERVICE")).build();
+                .filter(lb("user-service")).build();
     }
 
     @Bean
     public RouterFunction<ServerResponse> movieServiceRoute() {
         return route("movie-service").route(path("/api/movies/**"), http())
-                .filter(lb("MOVIE-SERVICE")).build();
+                .filter(lb("movie-service")).build();
     }
 
     @Bean
     public RouterFunction<ServerResponse> bookingServiceRoute() {
         return route("booking-service").route(path("/api/bookings/**"), http())
-                .filter(lb("BOOKING-SERVICE")).build();
+                .filter(lb("booking-service")).build();
     }
 
     @Bean
     public RouterFunction<ServerResponse> showServiceRoute() {
         return route("show-service").route(path("/api/shows/**"), http())
-                .filter(lb("BOOKING-SERVICE")).build();
+                .filter(lb("booking-service")).build();
     }
 
     @Bean
     public RouterFunction<ServerResponse> adminServiceRoute() {
         return route("admin-service").route(path("/api/admin/**"), http())
-                .filter(lb("BOOKING-SERVICE")).build();
+                .filter(lb("booking-service")).build();
     }
 
     @Bean
     public RouterFunction<ServerResponse> paymentServiceRoute() {
         return route("payment-service").route(path("/api/payments/**"), http())
-                .filter(lb("PAYMENT-SERVICE")).build();
+                .filter(lb("payment-service")).build();
     }
 }
