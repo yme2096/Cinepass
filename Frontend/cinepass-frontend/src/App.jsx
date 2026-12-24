@@ -1933,7 +1933,7 @@ h2 {
             <div className="payment">
 
               <label>
-                6. Payment Method
+                6. Simulated payment (no money will be charged)
               </label>
 
               <select
@@ -1984,7 +1984,7 @@ h2 {
                       ? "s"
                       : ""
                   }`
-                : `Pay ₹${totalAmount} & Confirm`}
+                : `Demo ₹${totalAmount} & Confirm`}
 
             </button>
 
