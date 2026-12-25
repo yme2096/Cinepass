@@ -10,7 +10,7 @@ FROM maven:3.9-eclipse-temurin-21 AS build
 WORKDIR /app
 COPY --from=web /source/combined/ .
 COPY --from=web /app/dist/ src/main/resources/static/
-RUN mvn -B -ntp package -DskipTests
+RUN printf '%s\n' '<settings><mirrors><mirror><id>central-google-mirror</id><mirrorOf>central</mirrorOf><url>https://maven-central.storage-download.googleapis.com/maven2/</url></mirror></mirrors></settings>' > /tmp/maven-mirror.xml && (mvn -B -ntp package -DskipTests || mvn -B -ntp -s /tmp/maven-mirror.xml package -DskipTests)
 FROM eclipse-temurin:21-jre
 WORKDIR /app
 COPY --from=build /app/target/*.jar app.jar
